@@ -23,6 +23,11 @@ function startApp() {
     document.getElementById("card").addEventListener("mouseover", highlightCard)
     document.getElementById("card").addEventListener("mouseout", unhighlightCard)
     document.addEventListener("keydown", checkKey)
+    document.getElementById("searchBox").addEventListener("keyup",searchDeck)
+    renderList()
+    document.getElementById("questionInput").addEventListener("focus",showHint)
+     document.getElementById("questionInput").addEventListener("blur",hideHint)
+    document.getElementById("objectiveSelect").addEventListener("change",showDomain)
 }
 
 //CheckPoint 2 
@@ -62,7 +67,7 @@ function getDomain(objective) {
     }
 }
 
-function Card(question, answer, objective) {
+function card(question, answer, objective) {
     this.question = question
     this.answer = answer
     this.objective = objective
@@ -71,25 +76,25 @@ function Card(question, answer, objective) {
     }
 }
 let deck = [
-    new Card('"5"+ 3', "53 -- string and a number combine while using addition", "1.1"),
+    new card('"5"+ 3', "53 -- string and a number combine while using addition", "1.1"),
 
-    new Card("a++", "a + 1 -- ++ is a increment so it adds 1 to a ", "1.1"),
+    new card("a++", "a + 1 -- ++ is a increment so it adds 1 to a ", "1.1"),
 
-    new Card("typeof null", "object -- null in typeof returns object", "2.1"),
+    new card("typeof null", "object -- null in typeof returns object", "2.1"),
 
-    new Card("typeof NaN", "number-- NaN is actually a number itself in javascript", "2.1"),
+    new card("typeof NaN", "number-- NaN is actually a number itself in javascript", "2.1"),
 
-    new Card('"5" == 5', "true-- == is not strict so string 5 is equal to number 5", "3.1"),
+    new card('"5" == 5', "true-- == is not strict so string 5 is equal to number 5", "3.1"),
 
-    new Card('"5" === 5', "false-- === is strict so strings and numbers are not equal to eachother", "3.1"),
+    new card('"5" === 5', "false-- === is strict so strings and numbers are not equal to eachother", "3.1"),
 
-    new Card("NaN === NaN", "true-- they are the same thing so they are equal to each other", "3.1"),
+    new card("NaN === NaN", "true-- they are the same thing so they are equal to each other", "3.1"),
 
-    new Card('parseInt("3.9")', '3.9 -- parseInt converts strings into a number', "2.1"),
+    new card('parseInt("3.9")', '3.9 -- parseInt converts strings into a number', "2.1"),
 
-    new Card("toFixed type", "string", "2.1"),
+    new card("toFixed type", "string", "2.1"),
 
-    new Card("Math.round(-2.5)", "-2 -- rounding -2.5 gives you 2 ", "2.4"),
+    new card("Math.round(-2.5)", "-2 -- rounding -2.5 gives you 2 ", "2.4"),
 ]
 
 
@@ -188,32 +193,97 @@ function showCountdown() {
 //Checkpoint 5
 
 function renderList(){
-    document.getElementById("cardlist").innerHTML= ""
+    document.getElementById("cardList").innerHTML= ""
 
     for (let i = 0; i < deck.length ; i++){
         let li = document.createElement("li")
         li.textContent = deck[i].question + " [" + deck[i].answer + "]"
         document.getElementById("cardList").appendChild(li)
     }
-    document.getElementById("cardList").textContent = deck.length
+    document.getElementById("cardCount").textContent = deck.length
 }
 function searchDeck() {
-    let list = document.getElementById("searchBox").ariaValueMax.toLowerCase()
+    let list = document.getElementById("searchBox").value.toLowerCase()
     let lists = document.getElementsByTagName("li")
     
-    for (let i = 0; i < list.length; i++){
-        if (list.trim()===""){
-            lists[i].classList =""
+    for (let i = 0; i < lists.length; i++){
+        if (list.trim() === ""){
+            lists[i].classList = ""
             document.getElementById("searchMsg").textContent =""
         }
         else if ( lists[i].textContent.toLowerCase().includes(list.trim())){
             lists[i].classList = "match"
-            document.getElementById("searchMsg").textContent = document.getElementsByClassName("match").length + " matches found for " +
-            '""' + list + '""'
+            
         } else {
             lists[i].classList =""
             document.getElementById("searchMsg").textContent=""
         }
     }
+    
+    document.getElementById("searchMsg").textContent = document.getElementsByClassName("match").length + " matches found for " +
+            '""' + list + '""'
+}
+//checkpoint 6
+function showHint() {
+document.getElementById("hintMsg").textContent = "Hint: " + deck[current].getLabel()
+}
+
+function hideHint() {document.getElementById("hintMsg").textContent =""
+
+}
+function showDomain() {
+    if (document.getElementById("objectiveSelect").value = "") {document.getElementById("domainMsg").textContent = ""
+    } else {
+        document.getElementById("domainMsg").textContent = "Domain :" + getDomain()
+    }
+
+}
+function addCard() {
+
+  const questionInput = document.forms["addForm"].elements["question"];
+  const answerInput = document.getElementById("answer");
+  const objectiveInput = document.getElementById("objective");
+
+  const question = questionInput.value.trim();
+  const answer = answerInput.value.trim();
+  const objective = objectiveInput.value;
+
+  try {
+    if (question === "") {
+      throw new Error("Type a question first.");
+    }
+
+    if (answer === "") {
+      throw new Error("Type an answer first.");
+    }
+
+    if (!objective) {
+      throw new Error("Pick an exam objective.");
+    }
+
+    for (let i = 0; i < deck.length; i++) {
+      if (deck[i].question.toLowerCase() === question.toLowerCase()) {
+        throw new Error("That card is already in your deck.");
+        
+      }
+    }
+
+    const newCard = new Card(question, answer, objective);
+    deck.push(newCard);
+
+    document.getElementById("formError").textContent = "";
+    questionInput.value = "";
+    answerInput.value = "";
+
+    renderList();
+    showCard(deck.length - 1);
+
+  } catch (err) {
+    document.getElementById("formError").textContent = err.message;
+  } finally {
+    document.getElementById("cardCount").textContent = deck.length;
+  }
+
+  return false;
 }
 
